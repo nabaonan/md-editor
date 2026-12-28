@@ -2,6 +2,25 @@
 
 用 [Native Shell（nsh）](https://nsh.dev/zh-CN/docs/) 的 TSX 写的跨平台 Markdown 编辑器：桌面端与手机端共用一份代码，编辑基于 `nsh/base` 的 `RichEditor`，预览基于 `TextView`，Mermaid 图表用 mermaid.js 渲染。
 
+## 下载
+
+- **macOS**：从 [Releases](https://github.com/nabaonan/md-editor/releases/latest) 下载 `Markdown-macos.zip`，解压后打开 `Markdown.app`（ad-hoc 签名、未公证，首次打开请右键 →「打开」）。
+- **Web**：下载 `Markdown-web.tar.gz`，解压后用任意静态服务器托管 `Markdown/` 目录。
+- **Windows / Linux / iOS / Android**：在对应系统上执行 `nsh package --target <target>` 自行打包。
+
+## 开发
+
+```sh
+nsh run              # 桌面端热更新
+nsh run --target web # 浏览器
+nsh check && nsh test
+```
+
+## 持续集成与发布
+
+- `.github/workflows/ci.yml`：`main` 分支与 PR 上执行 `nsh check` + `nsh test`。
+- `.github/workflows/release.yml`：推送 `v*` 标签时打包 macOS（`--sign -`）与 Web，并用 `GITHUB_TOKEN` 创建 Release。
+
 ## 功能
 
 - **四种模式**，在「视图」菜单里切换：
