@@ -1,0 +1,12 @@
+{
+  "name": "Markdown",
+  "id": "com.example.markdown",
+  "version": "1.0.0",
+  "build": 1,
+  "fileTypes": [{ "name": "Markdown", "extensions": ["md", "markdown"] }],
+  "window": {
+    "title": "Markdown",
+    "defaultSize": { "width": 1100, "height": 760 },
+    "minSize": { "width": 380, "height": 460 }
+  }
+}

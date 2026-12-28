@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  package-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.11"
+      - name: Package for macOS
+        run: nsh package --target macos --sign -
+      - name: Zip app bundle
+        run: |
+          ls -la .nsh/out
+          ditto -c -k --keepParent ".nsh/out/Markdown.app" "Markdown-macos.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: Markdown-macos.zip
+
+  package-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.11"
+      - name: Package for web
+        run: nsh package --target web
+      - name: Archive web build
+        run: tar czf Markdown-web.tar.gz -C .nsh/out Markdown
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: Markdown-web.tar.gz
+
+  publish:
+    needs: [package-macos, package-web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/Markdown-macos.zip
+            artifacts/Markdown-web.tar.gz
+          generate_release_notes: true
+          draft: false
