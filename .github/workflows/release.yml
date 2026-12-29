@@ -8,8 +8,14 @@ permissions:
   contents: write
 
 jobs:
+  # 托管 macOS runner 高峰时段会排队 15 分钟然后被取消，所以同时向两个 macOS
+  # 镜像排队，谁先拿到机器谁出包；另一个没拿到也不影响发布。
   package-macos:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-14]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: native-shell/setup-nsh@v1
@@ -23,7 +29,7 @@ jobs:
           ditto -c -k --keepParent ".nsh/out/Markdown.app" "Markdown-macos.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: macos
+          name: macos-${{ matrix.os }}
           path: Markdown-macos.zip
 
   package-web:
@@ -43,13 +49,26 @@ jobs:
           path: Markdown-web.tar.gz
 
   publish:
-    needs: [package-macos, package-web]
+    needs: [package-web]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
+          pattern: macos-*
           path: artifacts
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: artifacts
+          merge-multiple: true
+      - name: Check macOS build
+        run: |
+          test -f artifacts/Markdown-macos.zip || {
+            echo "::error::两个 macOS runner 都没排到机器，本次 run 无法发布。"
+            exit 1
+          }
       - uses: softprops/action-gh-release@v2
         with:
           files: |
