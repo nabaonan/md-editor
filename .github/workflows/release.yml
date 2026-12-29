@@ -18,6 +18,11 @@ jobs:
       - uses: native-shell/setup-nsh@v1
         with:
           version: ${{ env.NSH_VERSION }}
+      # universal 包要两个切片：本机切片现成，另一片需要 Rust target 才能现场编
+      - name: Add the other macOS Rust target
+        run: |
+          rustup target add aarch64-apple-darwin
+          rustup target list --installed
       - name: Package for macOS
         run: |
           set +e
