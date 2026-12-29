@@ -16,7 +16,7 @@ jobs:
         with:
           version: "0.11"
       - name: Package for macOS
-        run: nsh package --target macos --sign -
+        run: nsh package --target macos --arch universal --sign -
       - name: Zip app bundle
         run: |
           ls -la .nsh/out

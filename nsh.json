@@ -1,8 +1,8 @@
 {
   "name": "Markdown",
   "id": "com.nabaonan.markdown",
-  "version": "1.0.0",
-  "build": 1,
+  "version": "1.0.1",
+  "build": 2,
   "fileTypes": [
     {
       "name": "Markdown",
@@ -22,5 +22,6 @@
       "width": 380,
       "height": 460
     }
-  }
+  },
+  "icon": "assets/icon.png"
 }
