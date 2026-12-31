@@ -4,10 +4,11 @@
 #   scripts/make-dmg.sh <arm64|x86_64> [version]
 set -euo pipefail
 
-arch="${1:?usage: make-dmg.sh <arm64|x86_64> [version]}"
-version="${2:-1.1.0}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
+
+arch="${1:?usage: make-dmg.sh <arm64|x86_64> [version]}"
+version="${2:-$(node -p 'require("./nsh.json").version')}"
 
 nsh package --target macos --arch "$arch" --app-version "$version" --sign -
 

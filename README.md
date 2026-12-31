@@ -4,7 +4,7 @@
 
 ## 下载
 
-- **macOS**：从 [Releases](https://github.com/nabaonan/md-editor/releases/latest) 按芯片下载 `Markdown_arm64_1.1.0.dmg`（Apple 芯片）或 `Markdown_x86_64_1.1.0.dmg`（Intel），打开 dmg 把 `Markdown.app` 拖进「应用程序」（ad-hoc 签名、未公证，首次打开请右键 →「打开」）。
+- **macOS**：从 [Releases](https://github.com/nabaonan/md-editor/releases/latest) 按芯片下载 `Markdown_arm64_<版本>.dmg`（Apple 芯片）或 `Markdown_x86_64_<版本>.dmg`（Intel），版本号即 Release 标签（如 `Markdown_arm64_1.1.1.dmg`），打开 dmg 把 `Markdown.app` 拖进「应用程序」（ad-hoc 签名、未公证，首次打开请右键 →「打开」）。
 - **Web**：下载 `Markdown-web.tar.gz`，解压后用任意静态服务器托管 `Markdown/` 目录。
 - **Windows / Linux / iOS / Android**：在对应系统上执行 `nsh package --target <target>` 自行打包。
 
@@ -20,7 +20,8 @@ nsh check && nsh test
 
 - `.github/workflows/ci.yml`：`main` 分支与 PR 上执行 `nsh check` + `nsh test`。
 - `.github/workflows/release.yml`：推送 `v*` 标签时打包 macOS（`x86_64` 与 `arm64` 两个 dmg，`--sign -`）与 Web，并用 `GITHUB_TOKEN` 创建 Release。
-- 本地出 dmg：`scripts/make-dmg.sh arm64 1.1.0`（或 `x86_64`），产物 `Markdown_<arch>_<version>.dmg`。
+- 本地出 dmg：`scripts/make-dmg.sh arm64`（或 `x86_64`），版本默认取 `nsh.json`，产物 `Markdown_<arch>_<version>.dmg`。
+- 发版：`scripts/release.sh`——默认第三位 +1（`1.1.0 → 1.1.1`），也可 `minor` / `major`；它改 `nsh.json` 的 `version` 与 `build`、跑 `nsh check` 和 `nsh test`、提交 `release: vX.Y.Z`、打同名 tag 并推送。`scripts/release.sh --dry-run` 只显示将要发的版本。
 
 ## 功能
 
