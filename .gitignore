@@ -2,3 +2,5 @@
 target/
 .DS_Store
 .dsh-vision-router/
+Markdown_*.dmg
+.nsh/dmg/

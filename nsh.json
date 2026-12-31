@@ -1,8 +1,8 @@
 {
   "name": "Markdown",
   "id": "com.nabaonan.markdown",
-  "version": "1.0.1",
-  "build": 2,
+  "version": "1.1.0",
+  "build": 3,
   "fileTypes": [
     {
       "name": "Markdown",
@@ -23,5 +23,41 @@
       "height": 460
     }
   },
-  "icon": "assets/icon.png"
+  "icon": "assets/icon.png",
+  "capabilities": {
+    "fs": {
+      "read": [
+        "/"
+      ],
+      "write": [
+        "/"
+      ]
+    },
+    "network": {
+      "hosts": [
+        "*"
+      ]
+    },
+    "webview": {
+      "hosts": []
+    },
+    "picker": true,
+    "clipboard": true,
+    "openUrl": {
+      "schemes": [
+        "http",
+        "https",
+        "mailto"
+      ]
+    },
+    "windows": {
+      "kinds": [
+        "normal",
+        "dialog",
+        "panel"
+      ],
+      "max": 4
+    },
+    "application": true
+  }
 }

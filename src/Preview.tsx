@@ -67,6 +67,7 @@ export function Preview(props: { follow: boolean; lines: number; onContextMenu: 
       <TextView
         testID="preview-text"
         markdown={blockImages(markdown())}
+        options={{ math: false }}
         selectable
         extensions={MERMAID_EXTENSIONS}
         onContextMenu={(e) => props.onContextMenu({ x: e.pagePosition.x, y: e.pagePosition.y })}

@@ -113,7 +113,8 @@ export async function start() {
 
 async function openPath(path: string) {
   try {
-    apply(await readFile(path, "utf8"), path);
+    const text = await readFile(path, "utf8");
+    apply(text, path);
   } catch (e) {
     announce(`打开失败：${message(e)}`);
   }

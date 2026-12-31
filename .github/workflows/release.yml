@@ -13,20 +13,28 @@ env:
 jobs:
   package-macos:
     runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            rust: x86_64-apple-darwin
+          - arch: arm64
+            rust: aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v4
       - uses: native-shell/setup-nsh@v1
         with:
           version: ${{ env.NSH_VERSION }}
-      # universal 包要两个切片：本机切片现成，另一片需要 Rust target 才能现场编
-      - name: Add the other macOS Rust target
+      # 在 Intel runner 上编 arm64 切片要另一个 Rust target
+      - name: Add the macOS Rust target
         run: |
-          rustup target add aarch64-apple-darwin
+          rustup target add ${{ matrix.rust }}
           rustup target list --installed
-      - name: Package for macOS
+      - name: Build dmg
         run: |
           set +e
-          nsh package --target macos --arch universal --sign - 2>&1 | tee /tmp/nsh-package.log
+          scripts/make-dmg.sh ${{ matrix.arch }} "${GITHUB_REF_NAME#v}" 2>&1 | tee /tmp/nsh-package.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
             # 把失败尾部打成一个 annotation，未登录也能通过 API 读到
@@ -34,14 +42,10 @@ jobs:
             echo "::error title=nsh package failed::$msg"
           fi
           exit "$code"
-      - name: Zip app bundle
-        run: |
-          ls -la .nsh/out
-          ditto -c -k --keepParent ".nsh/out/Markdown.app" "Markdown-macos.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: macos
-          path: Markdown-macos.zip
+          name: macos-${{ matrix.arch }}
+          path: Markdown_${{ matrix.arch }}_*.dmg
 
   package-web:
     runs-on: ubuntu-latest
@@ -70,7 +74,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/Markdown-macos.zip
+            artifacts/*.dmg
             artifacts/Markdown-web.tar.gz
           generate_release_notes: true
           draft: false

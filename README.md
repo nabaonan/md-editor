@@ -4,7 +4,7 @@
 
 ## 下载
 
-- **macOS**：从 [Releases](https://github.com/nabaonan/md-editor/releases/latest) 下载 `Markdown-macos.zip`，解压后打开 `Markdown.app`（ad-hoc 签名、未公证，首次打开请右键 →「打开」）。
+- **macOS**：从 [Releases](https://github.com/nabaonan/md-editor/releases/latest) 按芯片下载 `Markdown_arm64_1.1.0.dmg`（Apple 芯片）或 `Markdown_x86_64_1.1.0.dmg`（Intel），打开 dmg 把 `Markdown.app` 拖进「应用程序」（ad-hoc 签名、未公证，首次打开请右键 →「打开」）。
 - **Web**：下载 `Markdown-web.tar.gz`，解压后用任意静态服务器托管 `Markdown/` 目录。
 - **Windows / Linux / iOS / Android**：在对应系统上执行 `nsh package --target <target>` 自行打包。
 
@@ -19,7 +19,8 @@ nsh check && nsh test
 ## 持续集成与发布
 
 - `.github/workflows/ci.yml`：`main` 分支与 PR 上执行 `nsh check` + `nsh test`。
-- `.github/workflows/release.yml`：推送 `v*` 标签时打包 macOS（`--sign -`）与 Web，并用 `GITHUB_TOKEN` 创建 Release。
+- `.github/workflows/release.yml`：推送 `v*` 标签时打包 macOS（`x86_64` 与 `arm64` 两个 dmg，`--sign -`）与 Web，并用 `GITHUB_TOKEN` 创建 Release。
+- 本地出 dmg：`scripts/make-dmg.sh arm64 1.1.0`（或 `x86_64`），产物 `Markdown_<arch>_<version>.dmg`。
 
 ## 功能
 
@@ -33,9 +34,9 @@ nsh check && nsh test
   - 手机：一个 `⋯` `MenuButton`，打开系统菜单（文件 / 视图）。
   - 浏览器：一个 `⋯` 弹出菜单（Web 没有系统菜单）。
 - **快捷操作（右键菜单）**：在任意模式的内容区右键（手机上长按手指）都在指针处弹出同一份菜单，按组列出常用操作——加粗/斜体/删除线/行内代码；标题 1–3、引用、无序/有序/任务列表；插入表格、Mermaid 图、链接、图片、分割线；底部是四种模式的切换（当前模式带勾选）：所见即所得、源码模式、分屏模式、预览模式。这些编辑命令直接作用在 `RichEditor` 上，所以只有「所见即所得」可用，其他模式下显示为置灰。菜单只有一份数据（`quickMenu`）：桌面端交给系统的 `Menu.popup`，因此源码编辑器、预览的 `TextView` 这类会自己吞掉右键的视图也能弹出；网页/手机用 `Overlay` + `Menu` 自己画。
-- **预览**：nsh 原生 `TextView` 渲染 Markdown（GFM 表格、任务列表、代码块、引用、`> [!TIP]` 提示块等）；宽屏（≥ 900）并排，窄屏上下排列。图片按原尺寸显示（最宽不超过正文宽度）：紧贴在文字下一行的图片行会先被拆成独立段落（`blockImages`），否则 CommonMark 会把「文字 + 图片」并成一段，图片只能渲染成「行内三个字高」的小图；真正写在同一句里的行内图片仍按行内尺寸显示。
+- **预览**：nsh 原生 `TextView` 渲染 Markdown（GFM 表格、任务列表、代码块、引用、`> [!TIP]` 提示块等）；关闭了 `TextView` 的数学公式（`options={{ math: false }}`），否则以 `\[ … \]` 或 `$ … $` 写的普通文字会被当成公式整行吞掉；宽屏（≥ 900）并排，窄屏上下排列。图片按原尺寸显示（最宽不超过正文宽度）：紧贴在文字下一行的图片行会先被拆成独立段落（`blockImages`），否则 CommonMark 会把「文字 + 图片」并成一段，图片只能渲染成「行内三个字高」的小图；真正写在同一句里的行内图片仍按行内尺寸显示。
 - **Mermaid**：` ```mermaid ` 代码块由本地打包的 mermaid.min.js（11.17.2）渲染为 SVG；WebView 内自适应图高并回传高度；跟随系统深浅色；源码修改后重新渲染。
-- **文件**：桌面端「打开 / 保存 / 另存为」走系统文件对话框（`nsh/desktop` + `fs/promises`），并监听系统「打开文件」事件载入 `.md`；手机端保存写入应用内 `Storage`。
+- **文件**：桌面端「打开 / 保存 / 另存为」走系统文件对话框（`nsh/desktop` + `fs/promises`）；监听系统「打开文件」事件，所以 Finder 双击/右键「打开方式」选 Markdown、或终端 `open -a Markdown xxx.md` 都会直接载入该文件。手机端保存写入应用内 `Storage`。
 - **自动保存**：编辑内容 500 ms 防抖写入 `Storage`，重启后恢复；状态栏显示未保存/已保存、字数与行数。
 - **热更新**：`nsh run` 开发服务器监听源码，保存即重建并推送到已连接的设备/浏览器。
 
@@ -85,5 +86,7 @@ nsh test    # 无头 UI 测试（App.test.tsx）
 - 分栏同步按「行号 / 总行数」比例映射滚动范围（预览一侧的 `maxY` 来自预览的布局/滚动事件），不是按 Markdown 块锚点精确对齐：富文本块、表格、Mermaid 图与源码行不是一一对应，比例映射会有偏差。
 - `blockImages` 只识别「整行只有一个 `![alt](url)`」的行（URL 里带右括号的行也不会被识别），`<img>` 与列表/引用里的图片行不处理，仍按原 Markdown 段落规则渲染。
 - 手机端 `MenuButton` 的菜单无法在无头测试中打开（测试里用 `Mod+1…4` 快捷键覆盖模式切换）。
+- **富文本不支持表格与图表内嵌**：`RichEditor` 没有表格节点，Markdown 表格在「所见即所得」里会退化成逐个单元格的普通文本行，Mermaid 代码块也只显示源码；它们在「分屏 / 预览」里由 `TextView` 正常渲染（Mermaid 由 WebView 画）。要编辑表格建议用分屏模式。
+- 首次从桌面/文稿/下载目录「打开方式」打开文件时，macOS 会弹出「Markdown 想访问桌面文件夹中的文件」的系统授权提示，点「允许」后即可读取；若点「不允许」，状态栏会显示打开失败。
 - 与 Typora 相比尚未做的：文件树/大纲侧栏、主题切换、导出（HTML/PDF）、专注/打字机模式、图片粘贴与上传、数学公式、图表内缩放/平移、多窗口、查找替换界面。当前以最小可用核心为目标，可按需逐项扩。
 - 手机端的「打开」结果不会写回原文件路径；内容保存在应用内存储。
