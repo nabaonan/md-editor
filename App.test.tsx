@@ -107,3 +107,23 @@ test("blockImages gives an image glued to text its own paragraph", () => {
   // Text that merely mentions an image stays put.
   expect(blockImages("看 ![图](a.png) 这张")).toBe("看 ![图](a.png) 这张");
 });
+
+test("rich: a GFM pipe table becomes a real table and stays pipes in the markdown", async () => {
+  const table = "# 表格\n\n| 名称 | 型号 |\n| --- | --- |\n| cpu | i5 6200u |\n";
+  const app = await open("./App.tsx", {
+    width: 1100,
+    height: 760,
+    platform: "macos",
+    storage: { "markdown:autosave": table },
+  });
+  await app.wait(400);
+  await app.keyboard.press("mod+1");
+  await app.wait(600);
+  // 有 TableKit 时竖线和分隔行是表格结构，不再作为正文文本出现。
+  expect(app.texts().some((t) => t.includes("| --- |"))).toBe(false);
+  expect(app.texts().some((t) => t.includes("cpu"))).toBe(true);
+  expect(app.texts().some((t) => t.includes("i5 6200u"))).toBe(true);
+  await app.keyboard.press("mod+2");
+  await app.wait(300);
+  expect(app.texts("id:source-editor").join("\n")).toContain("| 名称 | 型号 |");
+});
