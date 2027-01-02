@@ -22,6 +22,10 @@ const classes: RichEditorClasses = {
       "my-2 rounded-(--radius) border border-border bg-muted px-3 py-2 font-mono text-[13px] leading-6",
     horizontalRule: "my-4 h-px bg-border",
     image: "my-2 rounded-(--radius)",
+    table: "my-3 border border-border",
+    tableHeader: "border border-border bg-muted px-3 py-1.5 text-left text-[15px] font-semibold leading-7",
+    tableCell: "border border-border px-3 py-1.5 text-[15px] leading-7",
+    tableRow: "",
   },
   marks: {
     bold: "font-bold",

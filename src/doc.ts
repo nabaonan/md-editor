@@ -1,7 +1,7 @@
 import { Picker, signal, Storage } from "nsh";
 import { FileDialog, isAvailable } from "nsh/desktop";
 import { Application } from "nsh/desktop";
-import { createRichEditor, StarterKit, type RichEditorSession } from "nsh/base";
+import { createRichEditor, StarterKit, TableKit, type RichEditorSession } from "nsh/base";
 import { readFile, writeFile } from "fs/promises";
 import { loadMermaid } from "./Mermaid";
 
@@ -99,7 +99,7 @@ export async function start() {
   session.current = createRichEditor({
     content: markdown(),
     format: "markdown",
-    extensions: [StarterKit],
+    extensions: [StarterKit.configure({ image: { inline: true } }), TableKit],
   });
   await loadMermaid();
   ready.set(true);
